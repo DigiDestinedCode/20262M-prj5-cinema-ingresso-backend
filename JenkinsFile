@@ -1,0 +1,169 @@
+// Pipeline do MS Cinema-Ingresso (NestJS + Prisma 6, Node 22) — agente LINUX (sh + docker compose).
+// Busca os segredos no Infisical, grava num .env temporário, sobe o container com docker compose,
+// valida o endpoint /health lendo a PORT do próprio container e apaga o .env no bloco post/always.
+pipeline {
+    agent any
+
+    options {
+        skipDefaultCheckout(true)
+        disableConcurrentBuilds()
+        timestamps()
+    }
+
+    environment {
+        APP_NAME             = 'cinema-ingresso-ms' // = container_name do docker-compose.yml
+        INFISICAL_PROJECT_ID = 'PROJECT_ID_INFISICAL'
+        INFISICAL_ENV        = 'prod'               // Use 'dev' para testes com URL pública e 'prod' no servidor com URL privada
+        INFISICAL_PATH       = '/'
+    }
+
+    stages {
+
+        stage('Checkout GitHub') {
+            steps {
+                checkout([
+                    $class: 'GitSCM',
+                    branches: [[name: '*/main']],
+                    userRemoteConfigs: [[
+                        url: 'https://github.com/DigiDestinedCode/20262M-prj5-cinema-ingresso-backend'
+                    ]]
+                ])
+            }
+        }
+
+        stage('Fetch Secrets - Infisical') {
+            steps {
+                withCredentials([
+                    string(
+                        credentialsId: 'CREDENTIALS',
+                        variable: 'INFISICAL_TOKEN'
+                    )
+                ]) {
+                    sh '''
+                        set +x
+                        set -eu
+                        umask 077
+
+                        rm -f .env
+
+                        npx -y @infisical/cli export \
+                            --projectId="$INFISICAL_PROJECT_ID" \
+                            --env="$INFISICAL_ENV" \
+                            --path="$INFISICAL_PATH" \
+                            --token="$INFISICAL_TOKEN" \
+                            > .env
+
+                        test -s .env || {
+                            echo "ERRO: Arquivo .env não foi gerado."
+                            exit 1
+                        }
+
+                        echo "Secrets carregados com sucesso."
+                    '''
+                }
+                // Remove aspas simples ou duplas que o infisical export adiciona aos valores
+                sh "sed -i -E \"s/^([^=]+)=['\\\"](.*)['\\\"]\$/\\\\1=\\\\2/\" .env"
+            }
+        }
+
+        stage('Validar Docker Compose') {
+            steps {
+                sh '''
+                    set -eu
+
+                    docker compose config --quiet
+
+                    echo "Docker Compose validado."
+                '''
+            }
+        }
+
+        stage('Construir Imagem Docker') {
+            steps {
+                sh '''
+                    set -eu
+
+                    docker compose build api
+
+                    echo "Imagem Docker construída."
+                '''
+            }
+        }
+
+        stage('Deploy Docker') {
+            steps {
+                sh '''
+                    set -eu
+
+                    docker compose up -d --no-build --no-deps --force-recreate api
+
+                    echo "Deploy executado."
+                '''
+            }
+        }
+
+        stage('Verificar Container') {
+            steps {
+                sh '''
+                    set -eu
+
+                    echo "Verificando container..."
+
+                    sleep 10
+
+                    RUNNING=$(docker inspect --format '{{.State.Running}}' "$APP_NAME")
+
+                    if [ "$RUNNING" != "true" ]; then
+                        echo "ERRO: Container não está rodando."
+                        docker logs --tail 50 "$APP_NAME" || true
+                        exit 1
+                    fi
+
+                    echo "Container em execução."
+                    docker compose ps
+
+                    echo "Versão do Node.js no container:"
+                    docker exec "$APP_NAME" node -v
+                '''
+                // Falha aqui deixa o build "instável" (amarelo), sem derrubar o deploy já feito.
+                catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
+                    sh '''
+                        docker exec "$APP_NAME" node -e "const p=process.env.PORT||3000;const t=async()=>{for(let i=0;i<15;i++){try{const r=await fetch(\`http://localhost:\${p}/health\`);if(r.ok){console.log('API respondendo na porta '+p+'.');return}}catch(e){}await new Promise(r=>setTimeout(r,3000))}console.log('API não respondeu a tempo.');process.exit(1)};t()" || {
+                            docker logs --tail 40 "$APP_NAME" || true
+                            exit 1
+                        }
+                    '''
+                }
+            }
+        }
+    }
+
+    post {
+
+        success {
+            echo '''
+            ====================================
+             MS CINEMA-INGRESSO
+             DEPLOY EXECUTADO COM SUCESSO
+            ====================================
+            '''
+        }
+
+        failure {
+            echo '''
+            ====================================
+             MS CINEMA-INGRESSO
+             FALHA NA EXECUÇÃO DO PIPELINE
+            ====================================
+            '''
+        }
+
+        always {
+            // Remove o .env do workspace para não deixar segredos em texto puro no disco do Jenkins
+            sh '''
+                set +x
+                rm -f .env
+            '''
+        }
+    }
+}

@@ -1,7 +1,9 @@
 import { Module } from '@nestjs/common';
-import { TicketService } from './ticket.service.js';
+import { TicketController } from './ticket.controller';
+import { TicketService } from './ticket.service';
 
 @Module({
-  providers: [TicketService]
+  controllers: [TicketController],
+  providers: [TicketService],
 })
 export class TicketModule {}

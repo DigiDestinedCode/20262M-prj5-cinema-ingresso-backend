@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
-import { PrecoService } from './preco.service.js';
-import { PrecoController } from './preco.controller.js';
+import { PrecoController } from './preco.controller';
+import { PrecoService } from './preco.service';
 
 @Module({
+  controllers: [PrecoController],
   providers: [PrecoService],
-  controllers: [PrecoController]
 })
 export class PrecoModule {}

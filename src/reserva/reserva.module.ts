@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
-import { ReservaService } from './reserva.service.js';
-import { ReservaController } from './reserva.controller.js';
+import { ReservaController } from './reserva.controller';
+import { ReservaService } from './reserva.service';
 
 @Module({
+  controllers: [ReservaController],
   providers: [ReservaService],
-  controllers: [ReservaController]
 })
 export class ReservaModule {}

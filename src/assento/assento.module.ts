@@ -1,10 +1,9 @@
 import { Module } from '@nestjs/common';
-import { AssentoService } from './assento.service';
 import { AssentoController } from './assento.controller';
+import { AssentoService } from './assento.service';
 
 @Module({
   controllers: [AssentoController],
   providers: [AssentoService],
-  exports: [AssentoService],
 })
 export class AssentoModule {}

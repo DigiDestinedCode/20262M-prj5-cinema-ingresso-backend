@@ -1,0 +1,14 @@
+services:
+  api:
+    container_name: cinema-ingresso-ms
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      # Se houver proxy reverso (Nginx/Traefik) no servidor, prefira:
+      # - "127.0.0.1:${PORT:-3000}:${PORT:-3000}"
+      # Se o front-end acessar diretamente via IP:PORTA sem proxy reverso, mantenha:
+      - "${PORT:-3000}:${PORT:-3000}"
+    env_file:
+      - .env
+    restart: unless-stopped
