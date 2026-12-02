@@ -12,7 +12,7 @@ pipeline {
 
     environment {
         APP_NAME             = 'cinema-ingresso-ms' // = container_name do docker-compose.yml
-        INFISICAL_PROJECT_ID = 'PROJECT_ID_INFISICAL'
+        INFISICAL_PROJECT_ID = 'c5e57d81-a5e2-4469-8b97-7bd565235dc4'
         INFISICAL_ENV        = 'prod'               // Use 'dev' para testes com URL pública e 'prod' no servidor com URL privada
         INFISICAL_PATH       = '/'
     }
@@ -35,7 +35,7 @@ pipeline {
             steps {
                 withCredentials([
                     string(
-                        credentialsId: 'CREDENTIALS',
+                        credentialsId: 'tokenigor',
                         variable: 'INFISICAL_TOKEN'
                     )
                 ]) {

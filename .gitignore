@@ -2,14 +2,21 @@
 /dist
 /coverage
 *.tsbuildinfo
+
 # segredos — NUNCA versionar
 .env
 .env.local
+
 # Prisma Client gerado
 /src/generated
 *.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 .DS_Store
 Thumbs.db
+
+/src/generated
 /prisma/src/generated/prisma
 
 .agents/
