@@ -111,29 +111,37 @@ pipeline {
 
                     sleep 10
 
-                    RUNNING=$(docker inspect --format '{{.State.Running}}' "$APP_NAME")
+                    RUNNING=$(docker inspect \
+                        --format '{{.State.Running}}' \
+                        "$APP_NAME")
 
                     if [ "$RUNNING" != "true" ]; then
                         echo "ERRO: Container não está rodando."
-                        docker logs --tail 50 "$APP_NAME" || true
+
+                        docker compose logs --tail=50 \
+                            "$APP_NAME" || true
+
                         exit 1
                     fi
 
                     echo "Container em execução."
                     docker compose ps
 
+                    docker exec "$APP_NAME" node -e '
+                        fetch("http://127.0.0.1:7514/health")
+                          .then((response) => {
+                            console.log(`API health HTTP ${response.status}`);
+                            if (!response.ok) process.exit(1);
+                          })
+                          .catch((error) => {
+                            console.error(error);
+                            process.exit(1);
+                          });
+                    '
+
                     echo "Versão do Node.js no container:"
                     docker exec "$APP_NAME" node -v
                 '''
-                // Falha aqui deixa o build "instável" (amarelo), sem derrubar o deploy já feito.
-                catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
-                    sh '''
-                        docker exec "$APP_NAME" node -e "const p=process.env.PORT||3000;const t=async()=>{for(let i=0;i<15;i++){try{const r=await fetch(\`http://localhost:\${p}/health\`);if(r.ok){console.log('API respondendo na porta '+p+'.');return}}catch(e){}await new Promise(r=>setTimeout(r,3000))}console.log('API não respondeu a tempo.');process.exit(1)};t()" || {
-                            docker logs --tail 40 "$APP_NAME" || true
-                            exit 1
-                        }
-                    '''
-                }
             }
         }
     }
