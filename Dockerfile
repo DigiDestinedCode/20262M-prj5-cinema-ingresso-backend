@@ -36,12 +36,12 @@ RUN DATABASE_URL="placeholder" npx prisma generate && \
 # Estágio 4: Runtime final
 FROM base AS runtime
 ENV NODE_ENV=development
-ENV PORT=3004
+ENV PORT=7514
 
 # COPY --from=production-dependencies /app/node_modules ./node_modules
 # COPY --from=dependencies /app/dist ./dist
 # COPY --from=dependencies /app/package.json ./package.json
 
-EXPOSE 3004
+EXPOSE 7514
 
 CMD ["node", "dist/main.js", "start:prod"]

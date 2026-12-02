@@ -8,13 +8,13 @@ services:
       # Se houver proxy reverso (Nginx/Traefik) no servidor, prefira:
       # - "127.0.0.1:${PORT:-3000}:${PORT:-3000}"
       # Se o front-end acessar diretamente via IP:PORTA sem proxy reverso, mantenha:
-      - "3004:3004"
+      - "7514:7514"
     env_file:
       - .env
 
     environment:
       NODE_ENV: production
-      PORT: "3004"
+      PORT: "7514"
       REDIS_HOST: redis
       REDIS_PORT: "6379"
       REDIS_URL: redis://redis:6379
