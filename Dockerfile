@@ -2,13 +2,15 @@
 FROM node:22-bookworm-slim AS base
 WORKDIR /app
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates openssl \
-    && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        openssl \
+        ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
 
 # Estágio 2: Dependências completas + Build
 # FROM base AS dependencies
-COPY package.json package-lock.json ./
+COPY package*.json ./
 # COPY prisma ./prisma/
 
 RUN npm ci \
@@ -27,20 +29,19 @@ COPY . .
 # COPY package.json package-lock.json ./
 # COPY prisma ./prisma/
 
-RUN DATABASE_URL="mysql://dummy:dummy@localhost:3306/dummy"
-    npx prisma generate && \
+RUN DATABASE_URL="placeholder" npx prisma generate && \
     npm run build && \
     find dist -name "main.js"
 
 # Estágio 4: Runtime final
 FROM base AS runtime
 ENV NODE_ENV=development
-ENV PORT=7504
+ENV PORT=3004
 
 # COPY --from=production-dependencies /app/node_modules ./node_modules
 # COPY --from=dependencies /app/dist ./dist
 # COPY --from=dependencies /app/package.json ./package.json
 
-EXPOSE 7504
+EXPOSE 3004
 
 CMD ["node", "dist/main.js"]
