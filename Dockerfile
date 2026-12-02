@@ -1,18 +1,20 @@
-# Estágio 1: Base
-FROM node:22-bookworm-slim AS base
+# Imagem Node.js 22
+FROM node:22-bookworm-slim
+
+# Diretório da aplicação
 WORKDIR /app
 
+# Dependências necessárias ao Prisma
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
         openssl \
         ca-certificates && \
     rm -rf /var/lib/apt/lists/*
 
-# Estágio 2: Dependências completas + Build
-# FROM base AS dependencies
+# Copiar arquivos de dependências
 COPY package*.json ./
-# COPY prisma ./prisma/
 
+# Instalar dependências
 RUN npm ci \
     --fetch-retries=5 \
     --fetch-retry-mintimeout=20000 \
@@ -21,27 +23,20 @@ RUN npm ci \
     --no-audit \
     --no-fund
 
+# Copiar código-fonte
 COPY . .
 
-# depois descobrir por que a ordem quebra o código
-# Estágio 3: Apenas dependências de produção + Prisma Client gerado
-# FROM base AS production-dependencies
-# COPY package.json package-lock.json ./
-# COPY prisma ./prisma/
-
+# Gerar Prisma Client com variável temporária
 RUN DATABASE_URL="placeholder" npx prisma generate && \
     npm run build && \
     find dist -name "main.js"
 
-# Estágio 4: Runtime final
-FROM base AS runtime
+# Configuração da aplicação
 ENV NODE_ENV=development
 ENV PORT=7514
 
-# COPY --from=production-dependencies /app/node_modules ./node_modules
-# COPY --from=dependencies /app/dist ./dist
-# COPY --from=dependencies /app/package.json ./package.json
-
+# Porta da aplicação
 EXPOSE 7514
 
-CMD ["node", "dist/main.js", "start:prod"]
+# Inicialização da aplicação
+CMD ["npm", "run", "start:prod"]

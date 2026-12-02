@@ -4,11 +4,13 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    image: cinema-ingresso:latest
+
+    container_name: cinema-ingresso
+
     ports:
-      # Se houver proxy reverso (Nginx/Traefik) no servidor, prefira:
-      # - "127.0.0.1:${PORT:-3000}:${PORT:-3000}"
-      # Se o front-end acessar diretamente via IP:PORTA sem proxy reverso, mantenha:
       - "7514:7514"
+
     env_file:
       - .env
 
@@ -25,7 +27,6 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: cinema-ingresso-redis
     restart: unless-stopped
 
     healthcheck:
