@@ -44,4 +44,4 @@ ENV PORT=3004
 
 EXPOSE 3004
 
-CMD ["node", "dist/main.js"]
+CMD ["node", "dist/main.js", "start:prod"]
