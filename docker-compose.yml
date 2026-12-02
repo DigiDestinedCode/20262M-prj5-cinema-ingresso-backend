@@ -8,7 +8,7 @@ services:
       # Se houver proxy reverso (Nginx/Traefik) no servidor, prefira:
       # - "127.0.0.1:${PORT:-3000}:${PORT:-3000}"
       # Se o front-end acessar diretamente via IP:PORTA sem proxy reverso, mantenha:
-      - "$7512:7504"
+      - "7512:7504"
     env_file:
       - .env
 
