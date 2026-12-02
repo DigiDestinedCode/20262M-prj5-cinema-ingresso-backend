@@ -1,5 +1,5 @@
 # Imagem Node.js 22
-FROM node:22-bookworm-slim
+FROM node:22-bookworm-slim AS base
 
 # Diretório da aplicação
 WORKDIR /app
