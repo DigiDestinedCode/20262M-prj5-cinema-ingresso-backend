@@ -35,12 +35,12 @@ RUN DATABASE_URL="mysql://dummy:dummy@localhost:3306/dummy"
 # Estágio 4: Runtime final
 FROM base AS runtime
 ENV NODE_ENV=development
-ENV PORT=7514
+ENV PORT=7504
 
 # COPY --from=production-dependencies /app/node_modules ./node_modules
 # COPY --from=dependencies /app/dist ./dist
 # COPY --from=dependencies /app/package.json ./package.json
 
-EXPOSE 7514
+EXPOSE 7504
 
 CMD ["node", "dist/main.js"]
