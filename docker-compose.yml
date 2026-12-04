@@ -4,7 +4,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: cinema-ingresso:latest
+    image: cinema-ingresso-ms:latest
 
     ports:
       - "7514:7514"
