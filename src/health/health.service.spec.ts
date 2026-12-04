@@ -3,13 +3,11 @@ import { ServiceUnavailableException } from '@nestjs/common';
 import { HealthService } from './health.service';
 
 describe('HealthService', () => {
-  it('retorna status ok quando o banco e o Redis respondem', async () => {
+  it('retorna status ok quando o banco responde', async () => {
     const prisma = {
       $queryRaw: async () => [{ 1: 1 }],
     };
-    const cache = {
-      ping: async () => 'PONG',
-    };
+    const cache = { ping: async () => 'PONG' };
 
     const service = new HealthService(prisma as never, cache as never);
 
@@ -26,9 +24,7 @@ describe('HealthService', () => {
         throw new Error('database offline');
       },
     };
-    const cache = {
-      ping: async () => 'PONG',
-    };
+    const cache = { ping: async () => 'PONG' };
 
     const service = new HealthService(prisma as never, cache as never);
 
@@ -37,10 +33,8 @@ describe('HealthService', () => {
     );
   });
 
-  it('lança indisponibilidade quando o Redis falha', async () => {
-    const prisma = {
-      $queryRaw: async () => [{ 1: 1 }],
-    };
+  it('retorna indisponibilidade quando o Redis falha', async () => {
+    const prisma = { $queryRaw: async () => [{ 1: 1 }] };
     const cache = {
       ping: async () => {
         throw new Error('redis offline');

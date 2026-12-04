@@ -5,12 +5,6 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { RedisCacheService } from '../redis/redis-cache.service';
 
-export interface HealthCheckResult {
-  status: 'ok';
-  database: 'up';
-  redis: 'up';
-}
-
 @Injectable()
 export class HealthService {
   constructor(
@@ -18,7 +12,11 @@ export class HealthService {
     private readonly cache: RedisCacheService,
   ) {}
 
-  async check(): Promise<HealthCheckResult> {
+  async check(): Promise<{
+    status: 'ok';
+    database: 'up';
+    redis: 'up';
+  }> {
     const [database, redis] = await Promise.all([
       this.prisma.$queryRaw`SELECT 1`.then(
         () => true,
@@ -38,10 +36,6 @@ export class HealthService {
       });
     }
 
-    return {
-      status: 'ok',
-      database: 'up',
-      redis: 'up',
-    };
+    return { status: 'ok', database: 'up', redis: 'up' };
   }
 }

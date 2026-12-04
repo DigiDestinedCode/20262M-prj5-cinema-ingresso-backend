@@ -13,8 +13,8 @@ pipeline {
     environment {
         APP_NAME             = 'cinema-ingresso-ms' // = container_name do docker-compose.yml
         INFISICAL_PROJECT_ID = 'c5e57d81-a5e2-4469-8b97-7bd565235dc4'
-        INFISICAL_ENV        = 'prod'               // Use 'dev' para testes com URL pública e 'prod' no servidor com URL privada
-        INFISICAL_PATH       = '/'
+        INFISICAL_ENV        = 'dev'               // Use 'dev' para testes com URL pública e 'prod' no servidor com URL privada
+        INFISICAL_PATH       = '/cinema/ingresso'
     }
 
     stages {
@@ -39,30 +39,24 @@ pipeline {
                         variable: 'INFISICAL_TOKEN'
                     )
                 ]) {
-                    sh '''
-                        set +x
-                        set -eu
-                        umask 077
-
-                        rm -f .env
-
-                        npx -y @infisical/cli export \
-                            --projectId="$INFISICAL_PROJECT_ID" \
-                            --env="$INFISICAL_ENV" \
-                            --path="$INFISICAL_PATH" \
-                            --token="$INFISICAL_TOKEN" \
-                            > .env
-
-                        test -s .env || {
-                            echo "ERRO: Arquivo .env não foi gerado."
-                            exit 1
-                        }
-
-                        echo "Secrets carregados com sucesso."
-                    '''
+                        sh '''
+                            set +x
+                            set -eu
+                            umask 077
+                            rm -f .env
+                        
+                            npx -y @infisical/cli export \
+                                --env="dev" \
+                                --path="/cinema-filme" \
+                                --token="$INFISICAL_TOKEN" \
+                                > .env
+                        
+                            test -s .env || { echo "ERRO: .env vazio."; exit 1; }
+                        
+                            echo "Variáveis carregadas:"
+                            cut -d= -f1 .env
+                        '''
                 }
-                // Remove aspas simples ou duplas que o infisical export adiciona aos valores
-                sh "sed -i -E \"s/^([^=]+)=['\\\"](.*)['\\\"]\$/\\\\1=\\\\2/\" .env"
             }
         }
 
@@ -83,7 +77,7 @@ pipeline {
                 sh '''
                     set -eu
 
-                    docker compose build api
+                    docker compose build
 
                     echo "Imagem Docker construída."
                 '''
@@ -95,7 +89,11 @@ pipeline {
                 sh '''
                     set -eu
 
-                    docker compose up -d --no-build --no-deps --force-recreate api
+                    docker compose down --remove-orphans || true
+                    docker rm -f "$APP_NAME" || true
+
+                    docker compose up -d --no-build \
+                        --force-recreate
 
                     echo "Deploy executado."
                 '''
@@ -153,6 +151,7 @@ pipeline {
             ====================================
              MS CINEMA-INGRESSO
              DEPLOY EXECUTADO COM SUCESSO
+             PORTA: 7514
             ====================================
             '''
         }
@@ -166,12 +165,11 @@ pipeline {
             '''
         }
 
-        always {
-            // Remove o .env do workspace para não deixar segredos em texto puro no disco do Jenkins
-            sh '''
-                set +x
-                rm -f .env
-            '''
-        }
+        // always {
+        //     sh '''
+        //         set +x
+        //         rm -f .env
+        //     '''
+        // }
     }
 }

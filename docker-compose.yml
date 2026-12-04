@@ -1,10 +1,12 @@
 services:
-  api:
-    container_name: cinema-ingresso-ms
+  cinema-ingresso-ms:
     build:
       context: .
       dockerfile: Dockerfile
+
     image: cinema-ingresso-ms:latest
+
+    container_name: cinema-ingresso-ms
 
     ports:
       - "7514:7514"

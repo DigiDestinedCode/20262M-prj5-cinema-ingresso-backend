@@ -1,5 +1,5 @@
 # Imagem Node.js 22
-FROM node:22-bookworm-slim AS base
+FROM node:22-bookworm-slim
 
 # Diretório da aplicação
 WORKDIR /app
@@ -32,7 +32,6 @@ RUN DATABASE_URL="placeholder" npx prisma generate && \
     find dist -name "main.js"
 
 # Configuração da aplicação
-FROM base AS runtime
 ENV NODE_ENV=development
 ENV PORT=7514
 
@@ -40,4 +39,4 @@ ENV PORT=7514
 EXPOSE 7514
 
 # Inicialização da aplicação
-CMD ["node", "dist/main.js", "start:prod"]
+CMD ["npm", "run", "start:prod"]
