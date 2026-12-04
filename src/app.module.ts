@@ -8,6 +8,7 @@ import { AssentoReservaModule } from './assento_reserva/assento_reserva.module.j
 import { PrecoModule } from './preco/preco.module.js';
 import { ReservaModule } from './reserva/reserva.module.js';
 import { TicketModule } from './ticket/ticket.module.js';
+import { RedisModule } from './redis/redis.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -15,6 +16,7 @@ import { TicketModule } from './ticket/ticket.module.js';
       cache: true,
       validate: validateEnv,
     }),
+    RedisModule,
     PrismaModule,
     HealthModule,
     AssentoModule,
