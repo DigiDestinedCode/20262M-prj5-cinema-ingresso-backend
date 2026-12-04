@@ -32,6 +32,7 @@ RUN DATABASE_URL="placeholder" npx prisma generate && \
     find dist -name "main.js"
 
 # Configuração da aplicação
+FROM base AS runtime
 ENV NODE_ENV=development
 ENV PORT=7514
 
@@ -39,4 +40,4 @@ ENV PORT=7514
 EXPOSE 7514
 
 # Inicialização da aplicação
-CMD ["npm", "run", "start:prod"]
+CMD ["node", "dist/main.js", "start:prod"]
