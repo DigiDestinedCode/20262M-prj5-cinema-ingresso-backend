@@ -6,8 +6,6 @@ services:
       dockerfile: Dockerfile
     image: cinema-ingresso:latest
 
-    container_name: cinema-ingresso
-
     ports:
       - "7514:7514"
 
